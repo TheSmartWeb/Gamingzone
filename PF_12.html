@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Zone - Retro Arcade Gaming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-pink: #ff2d75;
+            --neon-blue: #0ff0fc;
+            --neon-purple: #9d00ff;
+            --neon-green: #00ff41;
+            --dark-bg: #0a0a12;
+            --darker-bg: #050508;
+            --pixel-border: 4px solid var(--neon-purple);
+            --glow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-purple);
+            --text-glow: 0 0 5px var(--neon-blue), 0 0 10px rgba(157, 0, 255, 0.5);
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="%230ff0fc" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="%230ff0fc"/></svg>'), auto;
+        }
+
+        /* Custom Cursor Effects */
+        .click-effect {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--neon-pink);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: clickPulse 0.5s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes clickPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background-color: rgba(10, 10, 18, 0.8);
+            backdrop-filter: blur(5px);
+            border-bottom: var(--pixel-border);
+        }
+
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow);
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: var(--neon-pink);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            position: relative;
+            padding: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--neon-blue);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            width: 30px;
+            height: 20px;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0 2rem;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="10" height="10" fill="%239d00ff" opacity="0.2"/></svg>') repeat;
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow);
+            animation: glitch 2s infinite alternate;
+        }
+
+        @keyframes glitch {
+            0%, 100% {
+                text-shadow: 3px 0 var(--neon-blue), -3px 0 var(--neon-pink);
+            }
+            25% {
+                text-shadow: -3px 0 var(--neon-blue), 3px 0 var(--neon-pink);
+            }
+            50% {
+                text-shadow: 3px 0 var(--neon-pink), -3px 0 var(--neon-green);
+            }
+            75% {
+                text-shadow: -3px 0 var(--neon-pink), 3px 0 var(--neon-green);
+            }
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin-bottom: 3rem;
+            line-height: 1.5;
+        }
+
+        .cta-button {
+            padding: 1rem 2.5rem;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            background-color: transparent;
+            color: var(--neon-blue);
+            border: 3px solid var(--neon-blue);
+            border-radius: 0;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 10px var(--neon-blue), 0 0 20px rgba(157, 0, 255, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px var(--neon-blue), 0 0 40px rgba(157, 0, 255, 0.8);
+            }
+        }
+
+        .cta-button:hover {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+            animation: none;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            color: var(--neon-blue);
+            transform: scale(1.2);
+        }
+
+        /* Sections Common Styles */
+        section {
+            padding: 5rem 2rem;
+            position: relative;
+            border-bottom: var(--pixel-border);
+        }
+
+        .section-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--neon-pink);
+            text-shadow: var(--text-glow);
+        }
+
+        /* Games Showcase */
+        .games-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .game-card {
+            background-color: var(--darker-bg);
+            border: 2px solid var(--neon-purple);
+            border-radius: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            height: 400px;
+            perspective: 1000px;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--glow);
+        }
+
+        .game-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .game-card:hover .game-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .game-card-front, .game-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+        }
+
+        .game-card-front {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card-back {
+            background-color: var(--darker-bg);
+            transform: rotateY(180deg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .game-image {
+            height: 60%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .game-info {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .game-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+        }
+
+        .game-genre {
+            font-size: 1rem;
+            color: var(--neon-pink);
+            margin-bottom: 1rem;
+        }
+
+        .game-desc {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .game-features {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .game-features li {
+            margin-bottom: 0.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .game-features li::before {
+            content: '▶';
+            position: absolute;
+            left: 0;
+            color: var(--neon-green);
+        }
+
+        .game-button {
+            background-color: var(--neon-purple);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            align-self: flex-start;
+        }
+
+        .game-button:hover {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+        }
+
+        /* Events Section */
+        .events-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .event-card {
+            background-color: var(--darker-bg);
+            border: 2px solid var(--neon-green);
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--neon-green);
+        }
+
+        .event-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .event-date {
+            display: inline-block;
+            background-color: var(--neon-green);
+            color: var(--dark-bg);
+            padding: 0.3rem 0.6rem;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-desc {
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .countdown {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .countdown-item {
+            background-color: var(--dark-bg);
+            border: 1px solid var(--neon-blue);
+            padding: 0.5rem;
+            text-align: center;
+            min-width: 50px;
+        }
+
+        .countdown-value {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+        }
+
+        .countdown-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .book-button {
+            background-color: var(--neon-green);
+            color: var(--dark-bg);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .book-button:hover {
+            background-color: var(--neon-blue);
+        }
+
+        /* Booking Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--darker-bg);
+            border: 3px solid var(--neon-blue);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: modalAppear 0.5s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--neon-pink);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .booking-form .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .booking-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--neon-blue);
+        }
+
+        .booking-form input,
+        .booking-form select,
+        .booking-form textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: var(--dark-bg);
+            border: 1px solid var(--neon-purple);
+            color: white;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+        }
+
+        .booking-form input:focus,
+        .booking-form select:focus,
+        .booking-form textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .submit-btn {
+            background-color: var(--neon-purple);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--neon-blue);
+            color: var(--dark-bg);
+            animation: pulse 1s infinite;
+        }
+
+        /* Leaderboard Section */
+        .leaderboard {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 3px solid var(--neon-pink);
+            background-color: var(--darker-bg);
+        }
+
+        .leaderboard-header {
+            background-color: var(--neon-pink);
+            color: var(--dark-bg);
+            padding: 1rem;
+            font-family: 'Press Start 2P', cursive;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--neon-purple);
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:nth-child(odd) {
+            background-color: rgba(157, 0, 255, 0.1);
+        }
+
+        .leaderboard-item:hover {
+            background-color: rgba(15, 240, 252, 0.2);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .player-rank {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--neon-blue);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .player-name {
+            font-weight: bold;
+        }
+
+        .player-score {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--neon-green);
+        }
+
+        /* Contact Section */
+        .contact-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--darker-bg);
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            border: 1px solid var(--neon-purple);
+        }
+
+        .social-link:hover {
+            background-color: var(--neon-purple);
+            transform: translateY(-5px);
+            box-shadow: var(--glow);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--darker-bg);
+            padding: 2rem;
+            text-align: center;
+            border-top: var(--pixel-border);
+        }
+
+        .footer-logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--neon-pink);
+            text-shadow: var(--text-glow);
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .theme-btn {
+            background-color: var(--neon-purple);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-purple);
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            background-color: var(--neon-blue);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            nav ul {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background-color: var(--darker-bg);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3rem;
+                transition: left 0.5s ease;
+                border-top: var(--pixel-border);
+            }
+
+            nav ul.active {
+                left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .games-container {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modern Theme */
+        body.modern-theme {
+            --neon-pink: #ff6b6b;
+            --neon-blue: #4ecdc4;
+            --neon-purple: #9b59b6;
+            --neon-green: #2ecc71;
+            --dark-bg: #1a1a2e;
+            --darker-bg: #16213e;
+        }
+
+        body.modern-theme .hero::before {
+            background: radial-gradient(circle, rgba(78, 205, 196, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: none;
+        }
+
+        /* Easter Egg */
+        .easter-egg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            display: none;
+            pointer-events: none;
+        }
+
+        .easter-egg img {
+            max-width: 100%;
+            height: auto;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">NEON<span>ZONE</span></div>
+        <nav>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#games">Games</a></li>
+                <li><a href="#events">Events</a></li>
+                <li><a href="#leaderboard">Leaderboard</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <button class="sound-toggle">🔊</button>
+        <h1>RETRO ARCADE EXPERIENCE</h1>
+        <p>Step into our neon-lit gaming paradise featuring the best classic and modern arcade games. Compete, socialize, and relive the golden age of gaming!</p>
+        <button class="cta-button">JOIN THE GAME</button>
+    </section>
+
+    <!-- Games Section -->
+    <section id="games">
+        <h2 class="section-title">OUR GAME COLLECTION</h2>
+        <div class="games-container">
+            <!-- Game cards will be added by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section id="events">
+        <h2 class="section-title">UPCOMING EVENTS</h2>
+        <div class="events-container">
+            <!-- Event cards will be added by JavaScript -->
+        </div>
+    </section>
+
+    <!-- Leaderboard Section -->
+    <section id="leaderboard">
+        <h2 class="section-title">HIGH SCORES</h2>
+        <div class="leaderboard">
+            <div class="leaderboard-header">TOP PLAYERS THIS WEEK</div>
+            <ul class="leaderboard-list">
+                <!-- Leaderboard items will be added by JavaScript -->
+            </ul>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <h2 class="section-title">GET IN TOUCH</h2>
+        <div class="contact-container">
+            <div class="contact-info">
+                <h3>Visit Us</h3>
+                <div class="contact-item">
+                    <span class="contact-icon">📍</span>
+                    <span>123 Arcade Street, Neon District</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">🕒</span>
+                    <span>Mon-Fri: 12PM - 12AM | Sat-Sun: 10AM - 2AM</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">📞</span>
+                    <span>(555) 123-4567</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-icon">✉️</span>
+                    <span>info@neonzone.com</span>
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <form class="booking-form" id="contact-form">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">SEND MESSAGE</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">NEON<span>ZONE</span></div>
+        <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#games">Games</a>
+            <a href="#events">Events</a>
+            <a href="#leaderboard">Leaderboard</a>
+            <a href="#contact">Contact</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+        </div>
+        <p class="copyright">© 2023 Neon Zone Arcade. All rights reserved.</p>
+    </footer>
+
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+        <button class="theme-btn">🎮</button>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="booking-modal">
+        <div class="modal-content">
+            <button class="close-modal">&times;</button>
+            <h2>BOOK YOUR SESSION</h2>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="booking-name">Full Name</label>
+                    <input type="text" id="booking-name" name="booking-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="booking-email">Email</label>
+                    <input type="email" id="booking-email" name="booking-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="booking-date">Date</label>
+                    <input type="date" id="booking-date" name="booking-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="booking-time">Time</label>
+                    <select id="booking-time" name="booking-time" required>
+                        <option value="">Select a time</option>
+                        <option value="12:00 PM">12:00 PM</option>
+                        <option value="2:00 PM">2:00 PM</option>
+                        <option value="4:00 PM">4:00 PM</option>
+                        <option value="6:00 PM">6:00 PM</option>
+                        <option value="8:00 PM">8:00 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="booking-party">Party Size</label>
+                    <input type="number" id="booking-party" name="booking-party" min="1" max="10" required>
+                </div>
+                <button type="submit" class="submit-btn">BOOK NOW</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Easter Egg -->
+    <div class="easter-egg">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='10' y='50' font-family='Arial' font-size='40' fill='%23ff2d75'>1UP!</text></svg>" alt="Easter Egg">
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="background-music" loop>
+        <source src="https://assets.codepen.io/3364143/8-bit-arcade.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="click-sound">
+        <source src="https://assets.codepen.io/3364143/8-bit-click.wav" type="audio/wav">
+    </audio>
+
+    <script>
+        // DOM Elements
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('nav ul');
+        const soundToggle = document.querySelector('.sound-toggle');
+        const backgroundMusic = document.getElementById('background-music');
+        const clickSound = document.getElementById('click-sound');
+        const themeBtn = document.querySelector('.theme-btn');
+        const bookingModal = document.getElementById('booking-modal');
+        const closeModal = document.querySelector('.close-modal');
+        const bookButtons = document.querySelectorAll('.book-button');
+        const contactForm = document.getElementById('contact-form');
+        const bookingForm = document.getElementById('booking-form');
+        const easterEgg = document.querySelector('.easter-egg');
+        const ctaButton = document.querySelector('.cta-button');
+
+        // Game Data
+        const games = [
+            {
+                title: "PAC-MAN CHAMPIONSHIP",
+                genre: "Classic Arcade",
+                image: "https://images.unsplash.com/photo-1607853202273-797f1c22a38e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "The ultimate version of the classic maze chase game with enhanced graphics and new mazes.",
+                features: ["4-player competitive mode", "5 different maze layouts", "Online leaderboards", "Time attack challenge"],
+                buttonText: "PLAY NOW"
+            },
+            {
+                title: "STREET FIGHTER V",
+                genre: "Fighting",
+                image: "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "The latest installment in the legendary fighting game franchise with new characters and mechanics.",
+                features: ["16 classic characters", "4 new fighters", "Online multiplayer", "Training mode"],
+                buttonText: "FIGHT NOW"
+            },
+            {
+                title: "PINBALL WIZARDS",
+                genre: "Pinball",
+                image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "A collection of 10 unique pinball tables with fantasy and sci-fi themes.",
+                features: ["10 unique tables", "Multiplayer tournaments", "Customizable flippers", "Global leaderboards"],
+                buttonText: "FLIP NOW"
+            },
+            {
+                title: "DANCE REVOLUTION X",
+                genre: "Rhythm",
+                image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Step to the beat with our motion-sensitive dance floor and 50+ hit songs.",
+                features: ["Motion tracking", "50+ licensed songs", "4-player mode", "Calorie counter"],
+                buttonText: "DANCE NOW"
+            },
+            {
+                title: "RACING SPEED KINGS",
+                genre: "Racing",
+                image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "High-speed arcade racing with motion seats and force feedback steering.",
+                features: ["8-player races", "12 tracks", "Motion seats", "Customizable cars"],
+                buttonText: "RACE NOW"
+            },
+            {
+                title: "ZOMBIE APOCALYPSE",
+                genre: "Shooter",
+                image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                description: "Team up to survive the zombie horde in this light gun shooter with HD graphics.",
+                features: ["4-player co-op", "7 different weapons", "5 campaign chapters", "Endless survival mode"],
+                buttonText: "SURVIVE NOW"
+            }
+        ];
+
+        // Event Data
+        const events = [
+            {
+                title: "WEEKLY TOURNAMENT: STREET FIGHTER V",
+                date: "2023-11-15",
+                description: "Join our weekly fighting game tournament with cash prizes for top players. Registration starts at 6PM, tournament begins at 7PM.",
+                countdownId: "tournament-countdown",
+                buttonText: "REGISTER NOW"
+            },
+            {
+                title: "PINBALL LEAGUE NIGHT",
+                date: "2023-11-18",
+                description: "Compete in our monthly pinball league. Players of all skill levels welcome. League standings affect season rankings.",
+                countdownId: "pinball-countdown",
+                buttonText: "JOIN LEAGUE"
+            },
+            {
+                title: "RETRO GAME NIGHT",
+                date: "2023-11-22",
+                description: "A night dedicated to classic arcade games from the 80s and 90s. Special discounts on all retro games.",
+                countdownId: "retro-countdown",
+                buttonText: "LEARN MORE"
+            },
+            {
+                title: "24-HOUR GAMING MARATHON",
+                date: "2023-12-01",
+                description: "Can you game for 24 hours straight? Join our charity gaming marathon with prizes for participants.",
+                countdownId: "marathon-countdown",
+                buttonText: "SIGN UP"
+            }
+        ];
+
+        // Leaderboard Data
+        const leaderboard = [
+            { rank: 1, name: "NeonNinja", score: 1,250,400, game: "PAC-MAN CHAMPIONSHIP" },
+            { rank: 2, name: "PixelPirate", score: 1,180,200, game: "PAC-MAN CHAMPIONSHIP" },
+            { rank: 3, name: "ArcadeAce", score: 1,150,800, game: "STREET FIGHTER V" },
+            { rank: 4, name: "JoystickJedi", score: 1,100,500, game: "PINBALL WIZARDS" },
+            { rank: 5, name: "RetroRanger", score: 1,050,300, game: "DANCE REVOLUTION X" },
+            { rank: 6, name: "8BitBandit", score: 980,700, game: "RACING SPEED KINGS" },
+            { rank: 7, name: "CyberSamurai", score: 950,100, game: "ZOMBIE APOCALYPSE" },
+            { rank: 8, name: "GlitchQueen", score: 920,400, game: "STREET FIGHTER V" },
+            { rank: 9, name: "MatrixMarauder", score: 890,200, game: "PAC-MAN CHAMPIONSHIP" },
+            { rank: 10, name: "DigitalDragon", score: 850,600, game: "PINBALL WIZARDS" }
+        ];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load games
+            const gamesContainer = document.querySelector('.games-container');
+            games.forEach(game => {
+                const gameCard = createGameCard(game);
+                gamesContainer.appendChild(gameCard);
+            });
+
+            // Load events
+            const eventsContainer = document.querySelector('.events-container');
+            events.forEach(event => {
+                const eventCard = createEventCard(event);
+                eventsContainer.appendChild(eventCard);
+                startCountdown(event.date, event.countdownId);
+            });
+
+            // Load leaderboard
+            const leaderboardList = document.querySelector('.leaderboard-list');
+            leaderboard.forEach(player => {
+                const playerItem = createLeaderboardItem(player);
+                leaderboardList.appendChild(playerItem);
+            });
+
+            // Set up event listeners
+            setupEventListeners();
+
+            // Animate leaderboard items
+            animateLeaderboard();
+
+            // Set up Konami code easter egg
+            setupKonamiCode();
+        });
+
+        // Create game card element
+        function createGameCard(game) {
+            const card = document.createElement('div');
+            card.className = 'game-card';
+            
+            card.innerHTML = `
+                <div class="game-card-inner">
+                    <div class="game-card-front">
+                        <div class="game-image" style="background-image: url('${game.image}')"></div>
+                        <div class="game-info">
+                            <h3 class="game-title">${game.title}</h3>
+                            <p class="game-genre">${game.genre}</p>
+                            <button class="game-button">${game.buttonText}</button>
+                        </div>
+                    </div>
+                    <div class="game-card-back">
+                        <p class="game-desc">${game.description}</p>
+                        <ul class="game-features">
+                            ${game.features.map(feature => `<li>${feature}</li>`).join('')}
+                        </ul>
+                        <button class="game-button">${game.buttonText}</button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Create event card element
+        function createEventCard(event) {
+            const card = document.createElement('div');
+            card.className = 'event-card';
+            
+            card.innerHTML = `
+                <h3 class="event-title">${event.title}</h3>
+                <div class="event-date">${formatDate(event.date)}</div>
+                <p class="event-desc">${event.description}</p>
+                <div class="countdown" id="${event.countdownId}">
+                    <div class="countdown-item">
+                        <div class="countdown-value">00</div>
+                        <div class="countdown-label">Days</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-value">00</div>
+                        <div class="countdown-label">Hours</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-value">00</div>
+                        <div class="countdown-label">Mins</div>
+                    </div>
+                    <div class="countdown-item">
+                        <div class="countdown-value">00</div>
+                        <div class="countdown-label">Secs</div>
+                    </div>
+                </div>
+                <button class="book-button">${event.buttonText}</button>
+            `;
+            
+            return card;
+        }
+
+        // Create leaderboard item element
+        function createLeaderboardItem(player) {
+            const item = document.createElement('li');
+            item.className = 'leaderboard-item';
+            
+            item.innerHTML = `
+                <div class="player-info">
+                    <div class="player-rank">${player.rank}</div>
+                    <div class="player-name">${player.name}</div>
+                </div>
+                <div class="player-score">${player.score.toLocaleString()}</div>
+            `;
+            
+            return item;
+        }
+
+        // Format date as Month Day, Year
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        // Start countdown timer
+        function startCountdown(eventDate, elementId) {
+            const countdownElement = document.getElementById(elementId);
+            const daysElement = countdownElement.querySelector('.countdown-value:nth-child(1)');
+            const hoursElement = countdownElement.querySelector('.countdown-value:nth-child(2)');
+            const minutesElement = countdownElement.querySelector('.countdown-value:nth-child(3)');
+            const secondsElement = countdownElement.querySelector('.countdown-value:nth-child(4)');
+            
+            const updateCountdown = () => {
+                const now = new Date().getTime();
+                const eventTime = new Date(eventDate).getTime();
+                const distance = eventTime - now;
+                
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    daysElement.textContent = '00';
+                    hoursElement.textContent = '00';
+                    minutesElement.textContent = '00';
+                    secondsElement.textContent = '00';
+                    return;
+                }
+                
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                daysElement.textContent = days.toString().padStart(2, '0');
+                hoursElement.textContent = hours.toString().padStart(2, '0');
+                minutesElement.textContent = minutes.toString().padStart(2, '0');
+                secondsElement.textContent = seconds.toString().padStart(2, '0');
+            };
+            
+            updateCountdown();
+            const countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        // Animate leaderboard items
+        function animateLeaderboard() {
+            const items = document.querySelectorAll('.leaderboard-item');
+            
+            items.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, index * 100);
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Mobile menu toggle
+            hamburger.addEventListener('click', function() {
+                this.classList.toggle('active');
+                navLinks.classList.toggle('active');
+                playClickSound();
+            });
+
+            // Sound toggle
+            soundToggle.addEventListener('click', function() {
+                if (backgroundMusic.paused) {
+                    backgroundMusic.play();
+                    this.textContent = '🔊';
+                } else {
+                    backgroundMusic.pause();
+                    this.textContent = '🔇';
+                }
+                playClickSound();
+            });
+
+            // Theme switcher
+            themeBtn.addEventListener('click', function() {
+                document.body.classList.toggle('modern-theme');
+                playClickSound();
+                
+                if (document.body.classList.contains('modern-theme')) {
+                    this.textContent = '👾';
+                } else {
+                    this.textContent = '🎮';
+                }
+            });
+
+            // Booking modal
+            bookButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    bookingModal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    playClickSound();
+                });
+            });
+
+            closeModal.addEventListener('click', function() {
+                bookingModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                playClickSound();
+            });
+
+            window.addEventListener('click', function(event) {
+                if (event.target === bookingModal) {
+                    bookingModal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Form submissions
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                playClickSound();
+                alert('Message sent! We will get back to you soon.');
+                this.reset();
+            });
+
+            bookingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                playClickSound();
+                alert('Booking confirmed! See you soon.');
+                this.reset();
+                bookingModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+
+            // Click effects
+            document.addEventListener('click', function(e) {
+                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') {
+                    playClickSound();
+                }
+                
+                createClickEffect(e.clientX, e.clientY);
+            });
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // Close mobile menu if open
+                        if (navLinks.classList.contains('active')) {
+                            hamburger.classList.remove('active');
+                            navLinks.classList.remove('active');
+                        }
+                    }
+                });
+            });
+
+            // CTA button animation
+            ctaButton.addEventListener('mouseenter', function() {
+                this.style.animation = 'none';
+                void this.offsetWidth; // Trigger reflow
+                this.style.animation = 'pulse 0.5s infinite';
+            });
+
+            ctaButton.addEventListener('mouseleave', function() {
+                this.style.animation = 'pulse 2s infinite';
+            });
+        }
+
+        // Play click sound
+        function playClickSound() {
+            clickSound.currentTime = 0;
+            clickSound.play();
+        }
+
+        // Create click effect
+        function createClickEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.style.left = `${x}px`;
+            effect.style.top = `${y}px`;
+            
+            document.body.appendChild(effect);
+            
+            effect.addEventListener('animationend', function() {
+                effect.remove();
+            });
+        }
+
+        // Set up Konami code easter egg
+        function setupKonamiCode() {
+            const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+            let konamiIndex = 0;
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === konamiCode[konamiIndex]) {
+                    konamiIndex++;
+                    
+                    if (konamiIndex === konamiCode.length) {
+                        // Konami code entered!
+                        easterEgg.style.display = 'block';
+                        playClickSound();
+                        
+                        setTimeout(() => {
+                            easterEgg.style.display = 'none';
+                        }, 3000);
+                        
+                        konamiIndex = 0;
+                    }
+                } else {
+                    konamiIndex = 0;
+                }
+            });
+        }
+
+        // Animate elements when they come into view
+        const animateOnScroll = function() {
+            const elements = document.querySelectorAll('.game-card, .event-card, .section-title');
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (elementPosition < screenPosition) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+
+        // Set initial styles for animation
+        document.querySelectorAll('.game-card, .event-card, .section-title').forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(20px)';
+            element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        });
+
+        // Run animation on scroll
+        window.addEventListener('scroll', animateOnScroll);
+        // Run once on load
+        animateOnScroll();
+    </script>
+</body>
+</html>
